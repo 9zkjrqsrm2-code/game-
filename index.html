@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎫 刮刮乐小游戏</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        
+        .balance {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: 700;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .tickets-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .ticket {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ticket::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .ticket:hover::before {
+            opacity: 1;
+        }
+        
+        .ticket:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        
+        .ticket:active {
+            transform: translateY(-5px) scale(1.02);
+        }
+        
+        .ticket-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .ticket-price {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .ticket-name {
+            color: rgba(255,255,255,0.9);
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        
+        .scratch-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .scratch-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: scaleIn 0.3s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .scratch-area {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        #scratchCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+            border-radius: 15px;
+        }
+        
+        .prize-display {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .result-content {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: scaleIn 0.3s ease-out;
+        }
+        
+        .result-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 0.5s ease-out;
+        }
+        
+        @keyframes bounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .result-text {
+            font-size: 2em;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        
+        .result-amount {
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+        
+        .bankrupt {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+        
+        .stats {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            color: #667eea;
+            font-weight: 700;
+        }
+        
+        .stats-text {
+            font-size: 1.1em;
+            margin: 5px 0;
+        }
+        
+        .restart-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+        }
+        
+        .restart-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="header">
+            <h1>你能赚到多少钱</h1>
+            <div class="subtitle">赚到100的现实里也会有好运</div>
+            <div class="balance">💰 余额: <span id="balance">50</span> 元</div>
+            <button class="restart-btn" onclick="restartGame()">🔄 重新开始</button>
+        </div>
+        
+        <div class="instructions">
+            选择一张彩票，刮开涂层看看运气如何！
+        </div>
+        
+        <div class="tickets-container" id="ticketsContainer">
+            <div class="ticket" onclick="buyTicket(5)">
+                <div class="ticket-icon">🎟️</div>
+                <div class="ticket-price">5 元</div>
+                <div class="ticket-name">好运来</div>
+            </div>
+            <div class="ticket" onclick="buyTicket(10)">
+                <div class="ticket-icon">🎊</div>
+                <div class="ticket-price">10 元</div>
+                <div class="ticket-name">喜相逢</div>
+            </div>
+            <div class="ticket" onclick="buyTicket(20)">
+                <div class="ticket-icon">💎</div>
+                <div class="ticket-price">20 元</div>
+                <div class="ticket-name">发财宝</div>
+            </div>
+            <div class="ticket" onclick="buyTicket(50)">
+                <div class="ticket-icon">🏆</div>
+                <div class="ticket-price">50 元</div>
+                <div class="ticket-name">大赢家</div>
+            </div>
+            <div class="ticket" onclick="buyTicket(100)">
+                <div class="ticket-icon">👑</div>
+                <div class="ticket-price">100 元</div>
+                <div class="ticket-name">至尊宝</div>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stats-text">💰 净赚: <span id="netProfit">0</span> 元</div>
+            <div class="stats-text">🎯 总投注: <span id="totalBet">0</span> 元</div>
+        </div>
+    </div>
+    
+    <div class="scratch-container" id="scratchContainer">
+        <div class="scratch-card">
+            <h2>✨ 刮开看看 ✨</h2>
+            <div class="scratch-area">
+                <div class="prize-display" id="prizeDisplay">？</div>
+                <canvas id="scratchCanvas" width="300" height="200"></canvas>
+            </div>
+            <p style="color: #666; margin: 20px 0;">用手指或鼠标刮开涂层</p>
+            <button class="btn" onclick="revealPrize()">直接揭晓</button>
+        </div>
+    </div>
+    
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-icon" id="resultIcon">🎉</div>
+            <div class="result-text" id="resultText">恭喜你！</div>
+            <div class="result-amount" id="resultAmount">+10 元</div>
+            <button class="btn" onclick="closeResult()">继续游戏</button>
+        </div>
+    </div>
+    
+    <script>
+        let balance = 50;
+        let currentTicketPrice = 0;
+        let prize = 0;
+        let isScratching = false;
+        let totalBet = 0;  // 总投注金额
+        
+        // 初始化刮刮卡
+        function initScratchCard() {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 绘制涂层
+            const gradient = ctx.createLinearGradient(0, 0, 300, 200);
+            gradient.addColorStop(0, '#95a5a6');
+            gradient.addColorStop(1, '#7f8c8d');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 300, 200);
+            
+            // 添加"刮开有奖"文字
+            ctx.fillStyle = '#bdc3c7';
+            ctx.font = 'bold 30px Noto Sans SC';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('刮开有奖', 150, 100);
+            
+            // 鼠标/触摸事件
+            let isDrawing = false;
+            
+            canvas.addEventListener('mousedown', (e) => {
+                isDrawing = true;
+                scratch(e.offsetX, e.offsetY);
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (isDrawing) {
+                    scratch(e.offsetX, e.offsetY);
+                }
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                isDrawing = false;
+                checkScratchProgress();
+            });
+            
+            // 触摸事件
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                isDrawing = true;
+                scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (isDrawing) {
+                    const touch = e.touches[0];
+                    const rect = canvas.getBoundingClientRect();
+                    scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+                }
+            });
+            
+            canvas.addEventListener('touchend', () => {
+                isDrawing = false;
+                checkScratchProgress();
+            });
+        }
+        
+        function scratch(x, y) {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function checkScratchProgress() {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, 300, 200);
+            let transparent = 0;
+            
+            for (let i = 3; i < imageData.data.length; i += 4) {
+                if (imageData.data[i] === 0) {
+                    transparent++;
+                }
+            }
+            
+            const progress = transparent / (300 * 200);
+            if (progress > 0.5) {
+                revealPrize();
+            }
+        }
+        
+        function buyTicket(price) {
+            if (balance < price) {
+                alert('余额不足！');
+                return;
+            }
+            
+            currentTicketPrice = price;
+            balance -= price;
+            totalBet += price;  // 累加投注金额
+            updateBalance();
+            updateStats();
+            
+            // 计算中奖金额（基于真实刮刮乐概率）
+            prize = calculatePrize(price);
+            
+            // 显示奖品
+            document.getElementById('prizeDisplay').textContent = prize > 0 ? `+${prize}元` : '再接再厉';
+            
+            // 显示刮刮卡界面
+            document.getElementById('scratchContainer').style.display = 'flex';
+            initScratchCard();
+        }
+        
+        function calculatePrize(price) {
+            // 基于真实刮刮乐的中奖概率和返奖率
+            const rand = Math.random();
+            
+            // 不同价位的中奖概率和奖金设置
+            const configs = {
+                5: { winRate: 0.35, prizes: [0, 5, 10, 20, 50] },
+                10: { winRate: 0.30, prizes: [0, 10, 20, 50, 100] },
+                20: { winRate: 0.25, prizes: [0, 20, 50, 100, 200] },
+                50: { winRate: 0.20, prizes: [0, 50, 100, 500, 1000] },
+                100: { winRate: 0.15, prizes: [0, 100, 500, 1000, 5000] }
+            };
+            
+            const config = configs[price];
+            
+            if (rand < config.winRate) {
+                // 中奖了，随机选择一个奖金
+                const prizeRand = Math.random();
+                if (prizeRand < 0.5) return config.prizes[1]; // 小奖
+                if (prizeRand < 0.8) return config.prizes[2]; // 中奖
+                if (prizeRand < 0.95) return config.prizes[3]; // 大奖
+                return config.prizes[4]; // 头奖
+            }
+            
+            return 0; // 未中奖
+        }
+        
+        function revealPrize() {
+            document.getElementById('scratchContainer').style.display = 'none';
+            
+            // 更新余额
+            balance += prize;
+            updateBalance();
+            
+            // 显示结果
+            const resultModal = document.getElementById('resultModal');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+            const resultAmount = document.getElementById('resultAmount');
+            
+            if (prize > 0) {
+                resultIcon.textContent = '🎉';
+                resultText.textContent = '恭喜你中奖了！';
+                resultAmount.textContent = `+${prize} 元`;
+                resultAmount.className = 'result-amount';
+                createConfetti();
+            } else {
+                resultIcon.textContent = '😢';
+                resultText.textContent = '很遗憾';
+                resultAmount.textContent = '再接再厉';
+                resultAmount.className = 'result-amount';
+            }
+            
+            resultModal.style.display = 'flex';
+            
+            // 检查是否破产
+            if (balance < 0) {
+                setTimeout(() => {
+                    const netProfit = balance - 50;
+                    alert(`游戏结束！\n\n💰 净赚: ${netProfit >= 0 ? '+' + netProfit : netProfit} 元\n🎯 总投注: ${totalBet} 元`);
+                    balance = 50;
+                    totalBet = 0;
+                    updateBalance();
+                    updateStats();
+                }, 500);
+            }
+        }
+        
+        function closeResult() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+        
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance;
+            updateStats();
+        }
+        
+        function updateStats() {
+            const netProfit = balance - 50;  // 净赚 = 当前余额 - 初始50元
+            document.getElementById('netProfit').textContent = netProfit >= 0 ? `+${netProfit}` : netProfit;
+            document.getElementById('totalBet').textContent = totalBet;
+        }
+        
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+        
+        function restartGame() {
+            // 重置所有数据
+            balance = 50;
+            totalBet = 0;
+            currentTicketPrice = 0;
+            prize = 0;
+            
+            // 更新显示
+            updateBalance();
+            updateStats();
+            
+            // 隐藏刮奖界面（如果正在显示）
+            document.getElementById('scratchContainer').style.display = 'none';
+            document.getElementById('resultModal').style.display = 'none';
+            
+            // 显示提示
+            alert('🎮 游戏已重新开始！\n\n💰 余额已重置为 50 元\n📊 统计数据已清零');
+        }
+        
+        // 初始化
+        updateBalance();
+    </script>
+</body>
+</html>
